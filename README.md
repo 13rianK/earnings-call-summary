@@ -12,12 +12,16 @@ The skill operates in six modes with an optional audience lens modifier:
 
 | Mode | Input | Output | Use Case |
 |------|-------|--------|----------|
-| **On-Demand** | 1 ticker | 1-page brief | Quick post-earnings summary |
+| **On-Demand** | 1 ticker | 1-page brief | Quick post-earnings summary, with related-company news |
 | **Comparison** | 1 ticker, multi-quarter | 2-3 page evolution brief | Tracking narrative shifts over time |
 | **Peer Comparison** | 2-4 tickers | 2-3 page thematic comparison | Competitive analysis across earnings calls |
 | **Tone & Sentiment** | 1 ticker, multi-quarter | 1-2 page tone analysis | Detecting management confidence shifts |
 | **Guidance Tracker** | 1 ticker, multi-quarter | 1-2 page scorecard | Assessing management credibility |
 | **Scheduled** | List of tickers | Automated tasks | Hands-off monitoring of a watchlist |
+
+### Related-Company News
+
+A one-page brief also looks at what customers, suppliers and competitors said at about the same time. It keeps two or three items that support, conflict with or add to something on the call, and labels each one. You can ask for the same step in the other modes.
 
 ### Audience Lenses
 
@@ -35,6 +39,8 @@ Any mode can be combined with an audience lens to shift the analytical perspecti
 
 ```
 Summarize NVDA's latest earnings call for me
+
+How does Costco's latest call fit with what Walmart said around the same time?
 
 Compare the latest earnings calls for AMD and NVDA — what are the key differences
 in how management is positioning their AI strategy?
@@ -84,9 +90,10 @@ Alternatively, copy the `earnings-call-brief/` directory into your Claude skills
 
 ```
 earnings-call-brief/
-├── SKILL.md                              # Main skill instructions (~240 lines)
+├── SKILL.md                              # Main skill instructions (~350 lines)
 │                                         #   - Mode selection logic
 │                                         #   - Shared transcript sourcing strategy
+│                                         #   - Fact checking and related-company news
 │                                         #   - Per-mode analysis frameworks
 │                                         #   - Output and quality check specs
 │
@@ -114,9 +121,11 @@ earnings-call-brief/
 ### How It Works
 
 1. **Transcript sourcing** — Web searches across multiple sources (Seeking Alpha, Motley Fool, company IR pages, SEC EDGAR 8-K filings). Falls back gracefully when transcripts are paywalled.
-2. **Analysis** — Structured extraction framework tailored to each mode. The on-demand brief extracts 5 sections (takeaways, risks, priorities, announcements, Q&A highlights). Multi-quarter modes build per-quarter working notes then synthesize across time.
-3. **Document generation** — Formatted `.docx` output using consistent styling (navy header bar, section dividers, color-coded tables for scorecards). Read from `references/brief-template.md` at generation time.
-4. **Scheduling** — Calendar-aware task creation that fires the day after each company's expected earnings date, giving transcripts time to become available.
+2. **Fact checking** — Reported figures, dates and guidance come from the company's own release or filing. The transcript is used for what people said.
+3. **Related-company news** — Searches from 30 days before the call to 7 days after it, and also considers a related company's latest call from the 45 days before.
+4. **Analysis** — Structured extraction framework tailored to each mode. The on-demand brief extracts 6 sections (takeaways, risks, priorities, announcements, Q&A highlights, related companies). Multi-quarter modes build per-quarter working notes then synthesize across time.
+5. **Document generation** — Formatted `.docx` output using consistent styling (navy header bar, section dividers, color-coded tables for scorecards). Read from `references/brief-template.md` at generation time.
+6. **Scheduling** — Calendar-aware task creation that fires the day after each company's expected earnings date, giving transcripts time to become available.
 
 ### Dependencies
 
@@ -132,7 +141,7 @@ No external APIs, Python packages, or API keys are required.
 
 ## Sample Outputs
 
-The `sample-outputs/` directory contains example briefs generated during development:
+The `sample-outputs/` directory contains example briefs. They were rewritten in December 2026 because the first versions had wrong figures and dates. Each one lists its sources and describes the calls as of their dates, so none is current advice. Transcripts can contain errors, so check anything important against the company's release.
 
 | File | Mode | Description |
 |------|------|-------------|
@@ -149,7 +158,7 @@ The `sample-outputs/` directory contains example briefs generated during develop
 
 ## Benchmark Results
 
-Tested across 9 eval cases comparing with-skill vs. without-skill (baseline) performance:
+These results are for the original version, before fact checking and related-company news were added. It was tested across 9 eval cases, comparing with-skill vs. without-skill (baseline) performance:
 
 **Iteration 1** (core modes): 100% pass rate with skill vs. 84% without (+16%)
 

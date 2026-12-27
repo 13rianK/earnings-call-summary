@@ -1,6 +1,6 @@
 ---
 name: earnings-call-brief
-description: "Source and summarize earnings call transcripts for publicly traded companies into concise executive briefs, peer comparisons, tone analyses, and guidance scorecards. Use this skill whenever the user provides a stock ticker and wants an earnings call summary, transcript highlights, quarterly call brief, management commentary summary, or post-earnings quick take. Also trigger for peer or competitor comparisons across earnings calls ('compare AAPL and MSFT calls'), tone and sentiment analysis ('is management getting more confident?'), guidance tracking ('did they deliver on what they promised?'), and audience-specific perspectives ('what should I know as a prospective employee?' or 'give me the short thesis angle'). Trigger for scheduling requests too — 'set up automatic briefs after earnings'. Even casual requests like 'summarize AAPL's last earnings call' or 'what happened on MSFT's call?' should activate this skill."
+description: "Source and summarize earnings call transcripts for publicly traded companies into concise executive briefs, peer comparisons, tone analyses, and guidance scorecards. Use this skill whenever the user provides a stock ticker and wants an earnings call summary, transcript highlights, quarterly call brief, management commentary summary, or post-earnings quick take. Also trigger for peer or competitor comparisons across earnings calls ('compare AAPL and MSFT calls'), tone and sentiment analysis ('is management getting more confident?'), guidance tracking ('did they deliver on what they promised?'), and audience-specific perspectives ('what should I know as a prospective employee?' or 'give me the short thesis angle'). Trigger for scheduling requests too — 'set up automatic briefs after earnings'. Also trigger when the user asks how a call connects to news from competitors, customers or suppliers. Even casual requests like 'summarize AAPL's last earnings call' or 'what happened on MSFT's call?' should activate this skill."
 ---
 
 # Earnings Call Brief
@@ -13,7 +13,7 @@ This skill supports six modes and one modifier. Select the mode based on the use
 
 | Mode | Trigger | Input | Output |
 |------|---------|-------|--------|
-| **On-demand** | "summarize [ticker]'s earnings call" | 1 ticker | 1-page brief |
+| **On-demand** | "summarize [ticker]'s earnings call" | 1 ticker | 1-page brief, including related-company news |
 | **Comparison** | "how has [ticker] changed over the year" | 1 ticker, multiple quarters | 2-3 page evolution brief |
 | **Peer Comparison** | "compare [ticker A] and [ticker B] calls" | 2-4 tickers | 2-3 page thematic comparison |
 | **Tone & Sentiment** | "is management getting more/less confident?" | 1 ticker, multiple quarters | 1-2 page tone analysis |
@@ -50,13 +50,58 @@ For multi-quarter modes (Comparison, Tone, Guidance Tracker): repeat the search 
 
 ---
 
+## Shared: Fact Checking
+
+Transcripts posted online contain transcription errors, and search snippets are often wrong. Apply these rules in every mode, before writing the document.
+
+1. **Take figures from the company's own release.** Use the earnings press release, the 8-K or the shareholder letter for every reported number, growth rate, date and guidance range. Use the transcript for what people said, not for the figures.
+2. **Check the call date and the fiscal quarter together.** Fiscal years differ between companies. A December call may be the first quarter of the next fiscal year.
+3. **Name the measure.** Say whether a figure is quarterly or full-year, total or one segment, and GAAP or non-GAAP. Do not give total revenue as segment revenue.
+4. **Never fill a gap.** If a figure, target or question can't be found in a source you opened, leave it out or say that it was not found. Do not estimate a figure and present it as the company's.
+5. **Quote only exact words from an opened source.** Otherwise paraphrase without quotation marks. Name the speaker only when the transcript makes it clear.
+6. **Separate fact from inference.** Mark your own reading with words such as "this suggests".
+7. **List only the sources you opened.**
+
+---
+
+## Shared: Related-Company News
+
+Connect the call to what related companies were saying at about the same time. This step is part of On-demand mode. In the other modes, run it when the user asks how the call connects to other companies.
+
+**Step 1: Choose up to four related companies.** Look in this order, and note why each one is related:
+- Customers, suppliers, partners and competitors named on the call
+- Customers, suppliers and competitors named in the latest annual report
+- The closest direct competitors
+
+If the user names companies, use those first.
+
+**Step 2: Search a fixed window.** Look from 30 days before the call to 7 days after it. A related company's most recent earnings call also counts if it was within 45 days before the call. Never use news published after the brief's own date. Run searches such as:
+```
+"[Related company] earnings [month] [year]"
+"[Related company] [topic raised on the call] [month] [year]"
+```
+
+**Step 3: Keep only what bears on the call.** Keep an item only if it does one of these:
+- **Supports** something management said
+- **Conflicts** with something management said, or with what they left out
+- **Adds** a fact that changes how to read the call
+
+News about the company itself in the same window also counts, such as a restructuring that nobody mentioned on the call. Drop items that only share a sector. Apply the fact checking rules above. Treat a media report citing unnamed sources as a report, and say so.
+
+**Step 4: Write two or three bullets** in a RELATED COMPANIES section. Each gives the company, its relationship, the date, the fact, and the link to the call. Start each bullet with the label Supports, Conflicts or Adds. Example:
+- **Adds: Alphabet (large AI chip buyer), Feb 4.** It plans $175-185B of 2026 capital spending, up from $91.45B. This suggests that demand from the biggest buyers is still growing.
+
+A link in timing is not proof of cause, so don't write that one company's news caused another's result unless a source says so. If nothing useful turns up, say "No related-company news found that bears on this call" instead of padding the section.
+
+---
+
 ## On-Demand Mode
 
 Produce a concise 1-page .docx brief from a company's most recent earnings call.
 
 ### Analysis Framework
 
-Extract five sections from the transcript. Think like a strategic investor — focus on signal, not noise.
+Extract five sections from the transcript, then add a sixth from the Related-Company News step. Think like a strategic investor — focus on signal, not noise.
 
 **Section 1 — Three Major Takeaways:** The three most consequential things said on the call — items that would change an investor's thesis. Rank by materiality. Each: 2-3 sentences covering what happened, why it matters, and what it implies.
 
@@ -68,6 +113,8 @@ Extract five sections from the transcript. Think like a strategic investor — f
 
 **Section 5 — Notable Q&A Highlights:** 2-3 analyst questions that elicited revealing answers. Format: what was asked, what was answered, what the answer reveals.
 
+**Section 6 — Related Companies:** 2-3 bullets from the Related-Company News step, each labeled Supports, Conflicts or Adds.
+
 ### Output
 
 Read `references/brief-template.md` for exact layout, formatting, and docx-js implementation guidance. Read the docx SKILL.md before generating.
@@ -76,7 +123,9 @@ Read `references/brief-template.md` for exact layout, formatting, and docx-js im
 
 ### Quality Check
 - [ ] Transcript date matches most recent quarter (not stale training data)
-- [ ] All five sections present and substantive
+- [ ] All six sections present and substantive
+- [ ] Every figure, date and guidance range matches the company's own release
+- [ ] Related-company items fall inside the search window and bear on something said on the call
 - [ ] Fits on one page
 - [ ] Tone appropriate for audience (default: strategic investors)
 - [ ] Sources cited at bottom
@@ -163,7 +212,7 @@ User asks about management confidence, tone shifts, whether executives are "gett
 ### Phase 1: Source & Analyze
 
 Source 4-8 quarters of transcripts (default: 4). For each quarter, perform the analysis described in `references/tone-analysis-framework.md`, which covers:
-- Confidence vs. hedge language ratios
+- Confidence vs. hedge language ratios (give a ratio or score only if you counted the words in a full transcript; otherwise describe the language)
 - Specificity scoring (concrete numbers vs. vague qualifiers)
 - Topic prominence tracking (what gets airtime vs. what disappears)
 - Q&A defensiveness indicators
@@ -215,7 +264,7 @@ Source 4-8 quarters of transcripts (default: 4). From each call, extract every s
 - Operational goals ("we're committed to simplifying our supply chain")
 - Cultural/org goals ("building a world-class engineering team")
 
-For each commitment, record: the exact or paraphrased statement, the quarter it was made, the quarter it was due (if specified), and the category.
+For each commitment, record: the exact or paraphrased statement, the source, the quarter it was made, the quarter it was due (if specified), and the category. Include only commitments found in a source you opened.
 
 ### Phase 2: Track Outcomes
 
@@ -230,7 +279,7 @@ For each commitment, search subsequent transcripts and earnings data for evidenc
 
 Structure the output as:
 
-**Credibility Summary (1 paragraph):** Overall assessment. What percentage of trackable commitments were delivered? Is the trend improving or deteriorating? How does this management team compare to what you'd expect from a well-run company?
+**Credibility Summary (1 paragraph):** Overall assessment. What percentage of the commitments that have come due were delivered? Count them from the table, leave Pending items out, and show the count. Is the trend improving or deteriorating? How does this management team compare to what you'd expect from a well-run company?
 
 **Commitment Scorecard Table:** A structured table with columns: Commitment, Quarter Made, Due By, Outcome (Delivered / Partial / Missed / Pending / Not Addressed), Evidence. Sort by quarter made, most recent first.
 
@@ -298,7 +347,7 @@ Core writing principles regardless of audience:
 
 ## Dependencies
 
-- **Web search**: For sourcing transcripts and earnings dates
-- **Web fetch**: For reading transcript pages
+- **Web search**: For sourcing transcripts, earnings dates and related-company news
+- **Web fetch**: For reading transcript pages, company releases and news articles
 - **docx skill**: For generating formatted Word documents
 - **schedule skill**: For automated runs (scheduling mode only)

@@ -27,7 +27,7 @@ Track the ratio of confidence markers to hedge markers in management's prepared 
 - Conditional language: "if the macro environment cooperates"
 - Passive voice on bad news: "margins were impacted" vs. active voice on good news: "we drove margin expansion"
 
-**Scoring approach:** For each quarter, count confidence and hedge markers in prepared remarks. Calculate ratio. A shift from 3:1 to 1.5:1 across two quarters is a meaningful degradation even if the words on the surface still sound positive.
+**Scoring approach:** Only count when you have the full transcript text. With excerpts or a summary, describe the language and give no ratio. For each quarter, count confidence and hedge markers in prepared remarks. Calculate ratio. A shift from 3:1 to 1.5:1 across two quarters is a meaningful degradation even if the words on the surface still sound positive.
 
 ### 2. Specificity Scoring
 
