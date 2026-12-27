@@ -48,6 +48,7 @@ If an audience lens is applied, add a second row below the header bar with light
 - Thin navy rule (paragraph bottom border)
 - Small italic text listing all sources used, with dates
 - Example: Sources: Q1 FY2025 Earnings Call Transcript (Jan 30, 2025) via Motley Fool; 8-K filed Jan 30, 2025 via SEC EDGAR.
+- Include the sources used for related-company news, and only sources that were opened
 
 ### docx-js Implementation Notes
 - Use `LevelFormat.BULLET` for bullets (never unicode)
@@ -73,7 +74,9 @@ If an audience lens is applied, add a second row below the header bar with light
    - Example: **FX headwinds** — Mgmt expects 200bps revenue drag in Q2; hedging covers ~60% of international exposure.
 4. **PRIORITIES — NEXT QUARTER / YEAR** — 3-5 bullets with [Q] / [FY] prefix tags.
 5. **NOTABLE ANNOUNCEMENTS & Q&A** — Combined section. Announcements first, then 2-3 Q&A items formatted as "Q: [question] → A: [insight]"
-6. **Sources Footer**
+6. **RELATED COMPANIES** — 2-3 bullets. Bold lead-in with the label, company, relationship and date, then 1-2 sentences.
+   - Example: **Adds: Alphabet (large AI chip buyer), Feb 4.** Plans $175-185B of 2026 capital spending, up from $91.45B.
+7. **Sources Footer**
 
 ---
 
@@ -159,4 +162,4 @@ Strategies to fit on a single page:
 3. Limit risk and priority bullets to 1 sentence each
 4. Combine announcements and Q&A into one section
 5. If still overflowing: reduce all fonts by 0.5pt
-6. Last resort: drop one Q&A highlight or one priority bullet
+6. Last resort: drop one Q&A highlight, one priority bullet or one related-company bullet
